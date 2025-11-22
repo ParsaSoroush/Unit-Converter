@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Units Converter</title>
+<style>
+    body { font-family: Arial, sans-serif; }
+    nav { display: flex; gap: 30px; padding: 20px; }
+    nav a { text-decoration: none; color: black; font-weight: bold; font-size: 18px; padding-bottom: 5px; border-bottom: 3px solid transparent; }
+    nav a.active, nav a:hover { border-bottom: 3px solid blue; color: blue; }
+    section { margin: 30px 0; display: none; }
+    section.active { display: block; }
+    form { display: flex; flex-direction: column; gap: 10px; max-width: 300px; }
+    input[type="text"] { padding: 8px; font-size: 16px; }
+    input[type="submit"] { padding: 10px; font-size: 16px; background-color: blue; color: white; border: none; cursor: pointer; }
+    input[type="submit"]:hover { background-color: darkblue; }
+    .result { margin-top: 10px; font-weight: bold; color: green; }
+    .error { margin-top: 10px; font-weight: bold; color: red; }
+</style>
+</head>
+<body>
+
+<nav>
+    <a href="#length" class="active">Length</a>
+    <a href="#weight">Weight</a>
+    <a href="#temperature">Temperature</a>
+</nav>
+
+<!-- Length Section -->
+<section id="length" class="active">
+    <h2>Length</h2>
+    <form method="POST">
+        <input type="hidden" name="nav" value="Length">
+        <input type="text" name="length_value" placeholder="Enter the length to convert">
+        <input type="text" name="length_from_unit" placeholder="Unit to convert from">
+        <input type="text" name="length_to_unit" placeholder="Unit to convert to">
+        <input type="submit" value="Convert">
+    </form>
+    {{if eq .Nav "Length"}}
+        {{if .ShowResult}}
+            <div class="result">Result: {{.Result}}</div>
+        {{end}}
+        {{if .ErrorMessage}}
+            <div class="error">{{.ErrorMessage}}</div>
+        {{end}}
+    {{end}}
+</section>
+
+<!-- Weight Section -->
+<section id="weight">
+    <h2>Weight</h2>
+    <form method="POST">
+        <input type="hidden" name="nav" value="Weight">
+        <input type="text" name="weight_value" placeholder="Enter the weight to convert">
+        <input type="text" name="weight_from_unit" placeholder="Unit to convert from">
+        <input type="text" name="weight_to_unit" placeholder="Unit to convert to">
+        <input type="submit" value="Convert">
+    </form>
+    {{if eq .Nav "Weight"}}
+        {{if .ShowResult}}
+            <div class="result">Result: {{.Result}}</div>
+        {{end}}
+        {{if .ErrorMessage}}
+            <div class="error">{{.ErrorMessage}}</div>
+        {{end}}
+    {{end}}
+</section>
+
+<!-- Temperature Section -->
+<section id="temperature">
+    <h2>Temperature</h2>
+    <form method="POST">
+        <input type="hidden" name="nav" value="Temperature">
+        <input type="text" name="temperature_value" placeholder="Enter the temperature to convert">
+        <input type="text" name="temperature_from_unit" placeholder="Unit to convert from">
+        <input type="text" name="temperature_to_unit" placeholder="Unit to convert to">
+        <input type="submit" value="Convert">
+    </form>
+    {{if eq .Nav "Temperature"}}
+        {{if .ShowResult}}
+            <div class="result">Result: {{.Result}}</div>
+        {{end}}
+        {{if .ErrorMessage}}
+            <div class="error">{{.ErrorMessage}}</div>
+        {{end}}
+    {{end}}
+</section>
+
+<script>
+    const links = document.querySelectorAll('nav a');
+    const sections = document.querySelectorAll('section');
+
+    links.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            links.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+
+            const targetId = link.getAttribute('href').substring(1);
+            sections.forEach(section => {
+                section.classList.remove('active');
+                if (section.id === targetId) section.classList.add('active');
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
