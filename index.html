@@ -1,110 +1,131 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Units Converter</title>
+<title>Converter</title>
 <style>
-    body { font-family: Arial, sans-serif; }
-    nav { display: flex; gap: 30px; padding: 20px; }
-    nav a { text-decoration: none; color: black; font-weight: bold; font-size: 18px; padding-bottom: 5px; border-bottom: 3px solid transparent; }
-    nav a.active, nav a:hover { border-bottom: 3px solid blue; color: blue; }
-    section { margin: 30px 0; display: none; }
-    section.active { display: block; }
-    form { display: flex; flex-direction: column; gap: 10px; max-width: 300px; }
-    input[type="text"] { padding: 8px; font-size: 16px; }
-    input[type="submit"] { padding: 10px; font-size: 16px; background-color: blue; color: white; border: none; cursor: pointer; }
-    input[type="submit"]:hover { background-color: darkblue; }
-    .result { margin-top: 10px; font-weight: bold; color: green; }
-    .error { margin-top: 10px; font-weight: bold; color: red; }
+body { font-family: Arial; margin: 40px; }
+nav a { padding: 10px; font-weight: bold; cursor: pointer; }
+.active { color: blue; }
+.form-box, .result-box {
+    max-width: 350px; padding: 20px; border: 1px solid #ccc; border-radius: 6px;
+}
+.result-box { background: #e7f7e7; border-color: green; }
+label { font-size: 14px; font-weight: bold; }
+input, select { padding: 8px; width: 100%; margin-top: 4px; }
+button { width: 100%; padding: 10px; margin-top: 15px; background: blue; color: white; border: none; cursor: pointer; }
+button:hover { background: darkblue; }
+.error { color: red; margin-top: 10px; }
 </style>
 </head>
 <body>
 
-<nav>
-    <a href="#length" class="active">Length</a>
-    <a href="#weight">Weight</a>
-    <a href="#temperature">Temperature</a>
-</nav>
+    <nav>
+        <form method="POST" style="display:inline;">
+            <input type="hidden" name="nav" value="Length">
+            <a href="#" onclick="this.closest('form').submit();" class="{{if eq .Nav `Length`}}active{{end}}">Length</a>
+        </form>
+    
+        <form method="POST" style="display:inline;">
+            <input type="hidden" name="nav" value="Weight">
+            <a href="#" onclick="this.closest('form').submit();" class="{{if eq .Nav `Weight`}}active{{end}}">Weight</a>
+        </form>
+    
+        <form method="POST" style="display:inline;">
+            <input type="hidden" name="nav" value="Temperature">
+            <a href="#" onclick="this.closest('form').submit();" class="{{if eq .Nav `Temperature`}}active{{end}}">Temperature</a>
+        </form>
+    </nav>
+    
 
-<!-- Length Section -->
-<section id="length" class="active">
-    <h2>Length</h2>
-    <form method="POST">
-        <input type="hidden" name="nav" value="Length">
-        <input type="text" name="length_value" placeholder="Enter the length to convert">
-        <input type="text" name="length_from_unit" placeholder="Unit to convert from">
-        <input type="text" name="length_to_unit" placeholder="Unit to convert to">
-        <input type="submit" value="Convert">
-    </form>
+<br>
+
+{{if not .ShowResult}}
+<div class="form-box">
+<form method="POST">
+    <input type="hidden" name="nav" value="{{.Nav}}">
+
+    <label>Value</label>
+    <input type="text" name="value" placeholder="Enter value">
+
     {{if eq .Nav "Length"}}
-        {{if .ShowResult}}
-            <div class="result">Result: {{.Result}}</div>
-        {{end}}
-        {{if .ErrorMessage}}
-            <div class="error">{{.ErrorMessage}}</div>
-        {{end}}
-    {{end}}
-</section>
+    <label>From</label>
+    <select name="from">
+        <option value="mm">Millimeter</option>
+        <option value="cm">Centimeter</option>
+        <option value="m">Meter</option>
+        <option value="km">Kilometer</option>
+        <option value="in">Inch</option>
+        <option value="ft">Foot</option>
+        <option value="yd">Yard</option>
+        <option value="mile">Mile</option>
+    </select>
 
-<!-- Weight Section -->
-<section id="weight">
-    <h2>Weight</h2>
-    <form method="POST">
-        <input type="hidden" name="nav" value="Weight">
-        <input type="text" name="weight_value" placeholder="Enter the weight to convert">
-        <input type="text" name="weight_from_unit" placeholder="Unit to convert from">
-        <input type="text" name="weight_to_unit" placeholder="Unit to convert to">
-        <input type="submit" value="Convert">
-    </form>
+    <label>To</label>
+    <select name="to">
+        <option value="mm">Millimeter</option>
+        <option value="cm">Centimeter</option>
+        <option value="m">Meter</option>
+        <option value="km">Kilometer</option>
+        <option value="in">Inch</option>
+        <option value="ft">Foot</option>
+        <option value="yd">Yard</option>
+        <option value="mile">Mile</option>
+    </select>
+    {{end}}
+
     {{if eq .Nav "Weight"}}
-        {{if .ShowResult}}
-            <div class="result">Result: {{.Result}}</div>
-        {{end}}
-        {{if .ErrorMessage}}
-            <div class="error">{{.ErrorMessage}}</div>
-        {{end}}
-    {{end}}
-</section>
+    <label>From</label>
+    <select name="from">
+        <option value="mg">Milligram</option>
+        <option value="g">Gram</option>
+        <option value="kg">Kilogram</option>
+        <option value="oz">Ounce</option>
+        <option value="lb">Pound</option>
+    </select>
 
-<!-- Temperature Section -->
-<section id="temperature">
-    <h2>Temperature</h2>
-    <form method="POST">
-        <input type="hidden" name="nav" value="Temperature">
-        <input type="text" name="temperature_value" placeholder="Enter the temperature to convert">
-        <input type="text" name="temperature_from_unit" placeholder="Unit to convert from">
-        <input type="text" name="temperature_to_unit" placeholder="Unit to convert to">
-        <input type="submit" value="Convert">
-    </form>
+    <label>To</label>
+    <select name="to">
+        <option value="mg">Milligram</option>
+        <option value="g">Gram</option>
+        <option value="kg">Kilogram</option>
+        <option value="oz">Ounce</option>
+        <option value="lb">Pound</option>
+    </select>
+    {{end}}
+
     {{if eq .Nav "Temperature"}}
-        {{if .ShowResult}}
-            <div class="result">Result: {{.Result}}</div>
-        {{end}}
-        {{if .ErrorMessage}}
-            <div class="error">{{.ErrorMessage}}</div>
-        {{end}}
+    <label>From</label>
+    <select name="from">
+        <option value="c">Celsius</option>
+        <option value="f">Fahrenheit</option>
+        <option value="k">Kelvin</option>
+    </select>
+
+    <label>To</label>
+    <select name="to">
+        <option value="c">Celsius</option>
+        <option value="f">Fahrenheit</option>
+        <option value="k">Kelvin</option>
+    </select>
     {{end}}
-</section>
 
-<script>
-    const links = document.querySelectorAll('nav a');
-    const sections = document.querySelectorAll('section');
+    <button type="submit">Convert</button>
+</form>
 
-    links.forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            links.forEach(l => l.classList.remove('active'));
-            link.classList.add('active');
+{{if .ErrorMessage}} <div class="error">{{.ErrorMessage}}</div> {{end}}
+</div>
+{{end}}
 
-            const targetId = link.getAttribute('href').substring(1);
-            sections.forEach(section => {
-                section.classList.remove('active');
-                if (section.id === targetId) section.classList.add('active');
-            });
-        });
-    });
-</script>
+{{if .ShowResult}}
+<div class="result-box">
+    <h3>Conversion Result</h3>
+    <p><b>{{.Value}} {{.From}}</b> = <b>{{.Result}} {{.To}}</b></p>
+    <form method="GET">
+        <button type="submit">Reset</button>
+    </form>
+</div>
+{{end}}
 
 </body>
 </html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Converter</title>
+<style>
+body { font-family: Arial; margin: 40px; }
+nav a { padding: 10px; font-weight: bold; cursor: pointer; }
+.active { color: blue; }
+.form-box, .result-box {
+    max-width: 350px; padding: 20px; border: 1px solid #ccc; border-radius: 6px;
+}
+.result-box { background: #e7f7e7; border-color: green; }
+label { font-size: 14px; font-weight: bold; }
+input { padding: 8px; width: 100%; margin-top: 4px; }
+button { width: 100%; padding: 10px; margin-top: 15px; background: blue; color: white; border: none; cursor: pointer; }
+button:hover { background: darkblue; }
+.error { color: red; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<nav>
+    <a onclick="show('Length')" class="{{if eq .Nav `Length`}}active{{end}}">Length</a>
+    <a onclick="show('Weight')" class="{{if eq .Nav `Weight`}}active{{end}}">Weight</a>
+    <a onclick="show('Temperature')" class="{{if eq .Nav `Temperature`}}active{{end}}">Temperature</a>
+</nav>
+
+<br>
+
+{{if not .ShowResult}}
+<div class="form-box" id="form">
+<form method="POST">
+    <input type="hidden" name="nav" id="nav-field" value="{{.Nav}}">
+    <label>Value</label>
+    <input type="text" name="value" placeholder="Enter value">
+
+    <label>From unit</label>
+    <input type="text" name="from" placeholder="Ex: mm, cm, m, km">
+
+    <label>To unit</label>
+    <input type="text" name="to" placeholder="Ex: mm, cm, m, km">
+
+    <button type="submit">Convert</button>
+</form>
+{{if .ErrorMessage}} <div class="error">{{.ErrorMessage}}</div> {{end}}
+</div>
+{{end}}
+
+{{if .ShowResult}}
+<div class="result-box">
+    <h3>Conversion Result</h3>
+    <p><b>{{.Value}} {{.From}}</b> = <b>{{.Result}} {{.To}}</b></p>
+    <form method="GET">
+        <button type="submit">Reset</button>
+    </form>
+</div>
+{{end}}
+
+<script>
+function show(section) {
+    document.getElementById("nav-field").value = section;
+}
+</script>
+
+</body>
+</html>

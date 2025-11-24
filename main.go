@@ -11,6 +11,9 @@ import (
 type PageData struct {
 	Nav          string
 	ShowResult   bool
+	Value        string
+	From         string
+	To           string
 	Result       string
 	ErrorMessage string
 }
@@ -27,25 +30,23 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		nav := r.FormValue("nav")
 		data.Nav = nav
 
-		var valueStr, fromUnit, toUnit string
+		valueStr := r.FormValue("value")
+		fromUnit := r.FormValue("from")
+		toUnit := r.FormValue("to")
+
+		data.Value = valueStr
+		data.From = fromUnit
+		data.To = toUnit
+
 		var result float64
 		var err error
 
 		switch nav {
 		case "Length":
-			valueStr = r.FormValue("length_value")
-			fromUnit = r.FormValue("length_from_unit")
-			toUnit = r.FormValue("length_to_unit")
 			result, err = convertLength(valueStr, fromUnit, toUnit)
 		case "Weight":
-			valueStr = r.FormValue("weight_value")
-			fromUnit = r.FormValue("weight_from_unit")
-			toUnit = r.FormValue("weight_to_unit")
 			result, err = convertWeight(valueStr, fromUnit, toUnit)
 		case "Temperature":
-			valueStr = r.FormValue("temperature_value")
-			fromUnit = r.FormValue("temperature_from_unit")
-			toUnit = r.FormValue("temperature_to_unit")
 			result, err = convertTemperature(valueStr, fromUnit, toUnit)
 		default:
 			data.ErrorMessage = "Invalid section"
@@ -63,94 +64,89 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, data)
 }
 
-// Length conversions
 func convertLength(valueStr, from, to string) (float64, error) {
 	v, err := strconv.ParseFloat(valueStr, 64)
 	if err != nil {
 		return 0, fmt.Errorf("invalid number")
 	}
+
+	// Values are in meters
+	units := map[string]float64{
+		"mm":   0.001,
+		"cm":   0.01,
+		"m":    1,
+		"km":   1000,
+		"in":   0.0254,   // inch
+		"ft":   0.3048,   // foot
+		"yd":   0.9144,   // yard
+		"mile": 1609.34,  // mile
+	}
+
 	from = strings.ToLower(from)
 	to = strings.ToLower(to)
 
-	switch from {
-	case "millimeter":
-		if to == "centimeter" {
-			return v / 10, nil
-		}
-	case "centimeter":
-		if to == "meter" {
-			return v / 100, nil
-		}
-	case "meter":
-		if to == "kilometer" {
-			return v / 1000, nil
-		}
-	case "inch":
-		if to == "foot" {
-			return v / 12, nil
-		}
-	case "foot":
-		if to == "yard" {
-			return v / 3, nil
-		}
-	case "yard":
-		if to == "mile" {
-			return v / 1760, nil
-		}
+	f, ok1 := units[from]
+	t, ok2 := units[to]
+
+	if !ok1 || !ok2 {
+		return 0, fmt.Errorf("invalid unit")
 	}
-	return 0, fmt.Errorf("unsupported conversion")
+
+	meters := v * f
+	return meters / t, nil
 }
 
-// Weight conversions
+
 func convertWeight(valueStr, from, to string) (float64, error) {
 	v, err := strconv.ParseFloat(valueStr, 64)
 	if err != nil {
 		return 0, fmt.Errorf("invalid number")
 	}
+
+	units := map[string]float64{
+		"mg": 0.001,
+		"g":  1,
+		"kg": 1000,
+		"lb": 453.592,
+		"oz": 28.3495,
+	}
+
 	from = strings.ToLower(from)
 	to = strings.ToLower(to)
 
-	switch from {
-	case "milligram":
-		if to == "gram" {
-			return v / 1000, nil
-		}
-	case "gram":
-		if to == "kilogram" {
-			return v / 1000, nil
-		}
-	case "kilogram":
-		if to == "ounce" {
-			return v * 35.274, nil
-		}
-	case "ounce":
-		if to == "pound" {
-			return v / 16, nil
-		}
+	f, ok1 := units[from]
+	t, ok2 := units[to]
+
+	if !ok1 || !ok2 {
+		return 0, fmt.Errorf("invalid unit")
 	}
-	return 0, fmt.Errorf("unsupported conversion")
+
+	grams := v * f
+	return grams / t, nil
 }
 
-// Temperature conversions
 func convertTemperature(valueStr, from, to string) (float64, error) {
 	v, err := strconv.ParseFloat(valueStr, 64)
 	if err != nil {
 		return 0, fmt.Errorf("invalid number")
 	}
+
 	from = strings.ToLower(from)
 	to = strings.ToLower(to)
 
-	switch from {
-	case "celsius":
-		if to == "fahrenheit" {
-			return (v*9/5 + 32), nil
-		} else if to == "kelvin" {
-			return v + 273.15, nil
-		}
-	case "fahrenheit":
-		if to == "kelvin" {
-			return (v-32)*5/9 + 273.15, nil
-		}
+	switch from + "_" + to {
+	case "c_f":
+		return v*9/5 + 32, nil
+	case "c_k":
+		return v + 273.15, nil
+	case "f_c":
+		return (v - 32) * 5 / 9, nil
+	case "f_k":
+		return (v-32)*5/9 + 273.15, nil
+	case "k_c":
+		return v - 273.15, nil
+	case "k_f":
+		return (v-273.15)*9/5 + 32, nil
 	}
 	return 0, fmt.Errorf("unsupported conversion")
 }

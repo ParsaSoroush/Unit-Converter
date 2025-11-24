@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Converter</title>
+<style>
+body { font-family: Arial; margin: 40px; }
+nav a { padding: 10px; font-weight: bold; cursor: pointer; }
+.active { color: blue; }
+.form-box, .result-box {
+    max-width: 350px; padding: 20px; border: 1px solid #ccc; border-radius: 6px;
+}
+.result-box { background: #e7f7e7; border-color: green; }
+label { font-size: 14px; font-weight: bold; }
+input, select { padding: 8px; width: 100%; margin-top: 4px; }
+button { width: 100%; padding: 10px; margin-top: 15px; background: blue; color: white; border: none; cursor: pointer; }
+button:hover { background: darkblue; }
+.error { color: red; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<nav>
+    <form method="POST" style="display:inline;">
+        <input type="hidden" name="nav" value="Length">
+        <button type="submit" style="background:none;border:none;padding:0;cursor:pointer;"
+            class="{{if eq .Nav `Length`}}active{{end}}">Length</button>
+    </form>
+    <form method="POST" style="display:inline;">
+        <input type="hidden" name="nav" value="Weight">
+        <button type="submit" style="background:none;border:none;padding:0;cursor:pointer;"
+            class="{{if eq .Nav `Weight`}}active{{end}}">Weight</button>
+    </form>
+    <form method="POST" style="display:inline;">
+        <input type="hidden" name="nav" value="Temperature">
+        <button type="submit" style="background:none;border:none;padding:0;cursor:pointer;"
+            class="{{if eq .Nav `Temperature`}}active{{end}}">Temperature</button>
+    </form>
+</nav>
+
+<br>
+
+{{if not .ShowResult}}
+<div class="form-box">
+<form method="POST">
+    <input type="hidden" name="nav" value="{{.Nav}}">
+
+    <label>Value</label>
+    <input type="text" name="value" placeholder="Enter value">
+
+    {{if eq .Nav "Length"}}
+    <label>From</label>
+    <select name="from">
+        <option value="mm">Millimeter</option>
+        <option value="cm">Centimeter</option>
+        <option value="m">Meter</option>
+        <option value="km">Kilometer</option>
+        <option value="in">Inch</option>
+        <option value="ft">Foot</option>
+        <option value="yd">Yard</option>
+        <option value="mile">Mile</option>
+    </select>
+
+    <label>To</label>
+    <select name="to">
+        <option value="mm">Millimeter</option>
+        <option value="cm">Centimeter</option>
+        <option value="m">Meter</option>
+        <option value="km">Kilometer</option>
+        <option value="in">Inch</option>
+        <option value="ft">Foot</option>
+        <option value="yd">Yard</option>
+        <option value="mile">Mile</option>
+    </select>
+    {{end}}
+
+    {{if eq .Nav "Weight"}}
+    <label>From</label>
+    <select name="from">
+        <option value="mg">Milligram</option>
+        <option value="g">Gram</option>
+        <option value="kg">Kilogram</option>
+        <option value="oz">Ounce</option>
+        <option value="lb">Pound</option>
+    </select>
+
+    <label>To</label>
+    <select name="to">
+        <option value="mg">Milligram</option>
+        <option value="g">Gram</option>
+        <option value="kg">Kilogram</option>
+        <option value="oz">Ounce</option>
+        <option value="lb">Pound</option>
+    </select>
+    {{end}}
+
+    {{if eq .Nav "Temperature"}}
+    <label>From</label>
+    <select name="from">
+        <option value="c">Celsius</option>
+        <option value="f">Fahrenheit</option>
+        <option value="k">Kelvin</option>
+    </select>
+
+    <label>To</label>
+    <select name="to">
+        <option value="c">Celsius</option>
+        <option value="f">Fahrenheit</option>
+        <option value="k">Kelvin</option>
+    </select>
+    {{end}}
+
+    <button type="submit">Convert</button>
+</form>
+
+{{if .ErrorMessage}} <div class="error">{{.ErrorMessage}}</div> {{end}}
+</div>
+{{end}}
+
+{{if .ShowResult}}
+<div class="result-box">
+    <h3>Conversion Result</h3>
+    <p><b>{{.Value}} {{.From}}</b> = <b>{{.Result}} {{.To}}</b></p>
+    <form method="GET">
+        <button type="submit">Reset</button>
+    </form>
+</div>
+{{end}}
+
+</body>
+</html>
